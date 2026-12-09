@@ -4,12 +4,12 @@
 
 ## Prototype link
 
-_The public share URL from your build tool._
+_[The public share URL from your build tool.](https://juno-ticket-insight-desk.lovable.app)_
 
 _____
 
 ## What it demonstrates
 
-_The one flow this prototype proves._
+_This prototype demonstrates how Juno helps CX representatives classify and prioritize student and instructor support tickets, identify recurring issues, recommend the responsible team, and prepare suggested responses for human review.
 
 _____
