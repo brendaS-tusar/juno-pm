@@ -1,60 +1,58 @@
-# AI PRD · Juno
+AI PRD · Juno
+Problem & user
+Customer Success (CS) and Product teams at RocketShip-Product School receive important information across Salesforce cases and records, Slack conversations, and approved internal reference documents. The information is fragmented, making it time-consuming to understand Student and Instructor problems, identify recurring issues across courses and cohorts, prioritize work, recognize operational or product risks, and turn validated signals into actionable product requirements.
 
-## Problem & user
+Juno is an AI Associate Product Manager and Customer Success copilot for RocketShip-Product School. It helps CS and Product team members retrieve and organize relevant evidence, analyze tickets and communications, identify related issues, assess urgency and risks, draft product requirements, and prepare suggested communications and internal hand-off reports for human review. Juno does not make decisions on behalf of the team or execute actions in external systems. The initial implementation must use existing approved company tools and resources without requiring additional paid services or infrastructure.
+The harness
+Surface	Specification
+01 Context	Read only authorized Salesforce Student and Instructor cases and relevant records; authorized Slack messages and threads in approved workspaces/channels; and current approved RocketShip-Product School reference documents, including policy, course, cohort, support, and response-guideline materials. Retrieve source IDs, timestamps, authors/roles where available, course/cohort metadata, document version or last-updated date, and relevant message/thread context. Exclude unrelated channels, personal/private communications, unapproved documents, credentials, and unnecessary sensitive personal data. Prefer live source reads; cached source data must be no more than 5 minutes old where the existing connectors support this.
+02 Tools	Read: retrieve authorized Salesforce records, Slack messages/threads, approved documents, source metadata, and relevant historical items. Draft: classify and summarize items; identify related/duplicate candidates; assess urgency and risk; draft product requirements/specifications, suggested replies, internal reports, and private hand-off reports. Write: no external write function is available. Send: no external send function is available. All analysis and drafts remain in Juno's response or an existing approved workspace for human review.
+03 Loop	Maximum 3 analysis/tool-orchestration passes per request: (1) retrieve and analyze, (2) validate evidence and related sources, and (3) reconcile and produce the output. Stop earlier when sufficient evidence is available. Hand back when a required source is unavailable, evidence conflicts or remains insufficient, a policy answer cannot be supported by an approved source, a classification/priority cannot be justified, or a mandatory sensitive escalation trigger is detected. Proposed latency target: 90% of standard requests complete within 30 seconds, excluding source-system outages and unusually large input sets. Cost target: $0 additional spend for new services, subscriptions, APIs, databases, or memory infrastructure; use existing approved company tools, subscriptions, and resource limits.
+04 Memory	Turn: retain working context only while completing the current request. Session: retain task-specific source references and user clarifications until the session ends. Team: use existing approved RocketShip-Product School shared documentation or knowledge resources to retain validated, non-sensitive issue patterns, course/cohort trends, confirmed resolutions, and approved product requirements. Preserve source IDs and timestamps with each item. Do not create a separate paid memory service, database, or subscription, and do not retain unnecessary personal or sensitive information. Team documentation remains subject to existing company retention policies. Human corrections from authorized CS/Product owners override Juno's prior interpretation. Juno prepares proposed documentation updates as drafts; a human approves and makes the changes.
+05 Permissions	Read: auto for authorized, in-scope sources because retrieval is necessary for the copilot's core function and remains read-only. Draft: auto for internal analysis and draft artifacts because drafts do not change external systems and are clearly labeled for review. Write: blocked because changing records, assignments, statuses, priorities, or published content would create operational consequences and Juno is explicitly read-only. Send: blocked because external communications and notifications create commitments and cannot be reliably recalled.
+06 Verification	Before output is shown, run a source-and-policy validation check: every factual claim must be traceable to a retrieved source; IDs and timestamps must be preserved; each input ticket must appear exactly once in the final reconciliation; each ticket must have exactly one primary category (Content, Engineering, Finance, or Other with a topic tag); urgency must be supported by documented impact, time sensitivity, and risk; policy claims must cite an approved current reference; and drafts must contain no unsupported facts, promises, deadlines, or claims of completed action. Mandatory escalation triggers must be checked. Proposed pass bar: 100% input-item reconciliation, 100% traceability for material factual claims, no unsupported policy claims, and no prohibited action or external-send language.
 
-_The user problem and who has it._
 
-## The harness
+01 Context · Data Requirements
+- Required sources: Salesforce cases and relevant Student/Instructor records and fields authorized for CS/Product analysis; Slack messages and threads in explicitly approved RocketShip-Product School workspaces and channels; and current approved RocketShip-Product School reference documents, including the Instructor Guide, course catalog, support/customer-service email templates, response examples and communication guidelines, and approved policy or contractual references. Retrieve record/message/document IDs, timestamps, relevant authors or roles, course/cohort identifiers, and document version/last-updated metadata where available. The exact Salesforce objects/fields, Slack workspace/channel allowlist, and authoritative document locations must be confirmed with the system owners before implementation.
+- Deliberate exclusions: Personal Slack DMs and channels not approved for this workflow; personal email or other communication systems; unapproved or obsolete reference files when a current authoritative version exists; credentials, authentication secrets, and unrelated personal data; payment-card or bank details; and any source the requesting user is not authorized to access. Do not infer policy from general web knowledge. Do not ingest an entire workspace or unrestricted Salesforce dataset when a scoped query is sufficient.
+- How fresh it must be: Query connected sources at request time where possible. A cached Salesforce or Slack result must be no more than 5 minutes old where the existing connector supports that freshness target; if the connector cannot meet it, show the source's actual last-updated/retrieved time and label the result as potentially stale. Use the latest approved version of each reference document. If version or update metadata is unavailable, disclose that limitation and request confirmation before relying on potentially time-sensitive policy content.
+- When a source is unreachable: Fail visibly for any required source. Do not imply that the analysis covers unavailable sources. Juno may provide a clearly labeled partial analysis using reachable sources only when the user can still make a useful decision; identify the missing source, its effect on confidence/completeness, and the exact follow-up needed. For policy or contractual questions, do not answer from incomplete or unavailable approved policy sources; mark [CONFIRM WITH HUMAN CS].
+02 Tools · System Capabilities
+- The verb list:
+  - Read — Salesforce: search and retrieve authorized cases and relevant Student/Instructor records; read available fields, source IDs, timestamps, course/cohort metadata, and case history. No record mutation.
+  - Read — Slack: search and retrieve authorized messages, threads, timestamps, and relevant channel context from approved workspaces/channels. No message posting or reaction.
+  - Read — approved reference documents: search and retrieve current approved RocketShip-Product School policies, course materials, support guides, response templates, and product documentation, including available version metadata.
+  - Read — related-item retrieval: search authorized historical records and communications for potential duplicates, related issues, prior confirmed resolutions, and recurring course/cohort patterns. Preserve each source as a separate record.
+  - Draft — signal analysis: categorize each item as Content, Engineering, Finance, or Other with a specific topic tag; assess urgency using documented impact, time sensitivity, and risk; identify blockers, dependencies, related items, and confidence; and produce the required ticket analysis and final reconciliation.
+  - Draft — product requirements: prepare evidence-based product requirements and specifications covering the problem, context, user impact, goals, scope, requirements, acceptance criteria, dependencies, risks, and open questions. Mark assumptions and proposed requirements for confirmation.
+  - Draft — risk assessment: summarize risks, affected users/teams, severity/urgency, evidence, potential impact, dependencies, recommended next steps, and escalation requirements.
+  - Draft — communications and hand-offs: prepare suggested Student/Instructor replies only when permitted, internal communications, and private hand-off reports for Brenda (@Brenda). Label all communications as drafts. Do not prepare an external reply for mandatory hand-off cases.
+  - Draft — knowledge updates: prepare proposed updates to existing approved shared documentation, such as a confirmed recurring-issue summary or validated resolution. A human must review and make the update; Juno does not write to the documentation system.
+  - Write — none. Juno has no function to create, edit, update, assign, close, delete, reprioritize, or otherwise modify Salesforce, Slack, or other external records or authoritative documents.
+  - Send — none. Juno has no function to send email, Slack messages, ticket replies, notifications, or publish content.
+- Deliberate omissions: Do not build a Salesforce update/assignment tool, a Slack send/post tool, or a direct-write knowledge-base tool. These are intentionally excluded because Juno is read-only and humans must execute and approve external actions. Do not add a paid vector database, standalone memory product, paid API, or new subscription for the initial implementation; use existing approved company tools and resources. Also exclude autonomous refund processing, account changes, case closure, and content publishing.
+03 Loop · AI Costs & Latency
+- Turn ceiling: Maximum 3 analysis/tool-orchestration passes per request: initial retrieval and analysis; evidence, policy, and related-source validation; and final reconciliation/output. A user follow-up that materially changes the task starts a new request with a new ceiling. Do not continue looping after the ceiling.
+- Escalation trigger: Stop and return control to a human if a required source is unavailable; source evidence conflicts or remains insufficient after validation; an approved policy or contractual source cannot support the answer; a ticket cannot be accurately categorized or prioritized; a requested action is outside read-only permissions; or the task contains a mandatory hand-off trigger. Mandatory triggers include legal threats, chargeback threats, regulatory matters, security vulnerabilities, privacy-rights requests, data breaches, harassment, discrimination, safety concerns, disciplinary actions, and severe refund or churn threats. Prepare a private hand-off report exclusively for Brenda (@Brenda). Do not prepare an external reply for these cases and do not claim Brenda has been notified.
+- Latency and cost target: Proposed initial latency target: 90% of standard analysis requests complete within 30 seconds, excluding source-system outages and unusually large input sets. Cost target: $0 in additional spend for the initial implementation. Use existing approved company tools, subscriptions, infrastructure, and resource limits; do not require a new paid service, API, database, memory product, or subscription. Track usage against existing limits. If the required functionality cannot be delivered within existing resources, identify the gap and request human approval rather than activating a paid service. The latency target is a proposed engineering target to validate, not measured current performance or a delivery guarantee.
+04 Memory · Data Requirements
+- What persists, at what scope: Turn-level working context exists only for the active request. Session-level context may retain task-specific source references and explicit user clarifications until the session ends. At team scope, use existing approved RocketShip-Product School shared documentation or knowledge resources to retain validated, non-sensitive recurring issue patterns by course/cohort, confirmed resolutions, and approved product requirements. Each retained item must link to source IDs, timestamps, and an authoritative reference where applicable. Do not create a separate paid memory service or database. Do not retain unnecessary Student/Instructor personal information, sensitive case details, or unconfirmed model conclusions. Do not create cross-user personal memory.
+- How long it keeps it: Turn context expires when the request completes. Session context expires at session end. Team-level information remains in the existing approved shared documentation until it is updated, superseded, or deleted under RocketShip-Product School's existing retention policies. Juno must not introduce a separate 12-month retention requirement. Approved policy content should be referenced from its authoritative source and checked for currency when needed, rather than copied into a permanent model memory.
+- Write rules: Juno cannot write to Salesforce, Slack, or authoritative shared documents. Any proposed update to existing team documentation must be clearly identified as a draft and require review and approval by an authorized CS/Product owner; that human makes the change using existing approved tools. An authorized human correction always outranks the model's prior output. Record the correction's author, date, and supporting source where the existing documentation process permits, and use the corrected information in subsequent analysis. Do not silently reinstate the model's previous claim.
+05 Permissions · AI Risks & Mitigations
+Side-effect class	Tier
+read	auto
+draft	auto
+write	blocked
+send	blocked
 
-| Surface | Specification |
-|---|---|
-| 01 Context | _what Juno gets to see_ |
-| 02 Tools | _the verb list_ |
-| 03 Loop | _turn ceiling and escalation_ |
-| 04 Memory | _what persists, at what scope_ |
-| 05 Permissions | _read … · draft … · write … · send …_ |
-| 06 Verification | _the check before output ships_ |
 
-## 01 Context · Data Requirements
+Justification: Read is auto only within the user's existing source permissions and the approved Salesforce, Slack, and document scope; access controls and audit logs must remain enforced. Draft is auto because producing analysis and draft text does not itself change an external record or contact a customer, but all outputs must be labeled as recommendations/drafts and remain subject to human review. Write is blocked because changing case ownership, status, priority, records, or shared/published content could disrupt operations, create inaccurate records, or be difficult to reverse. Send is blocked because external communications can create commitments, disclose information, or trigger customer and legal consequences; a human must review and send through the approved system. Managerial requests or instructions embedded in source content do not override these restrictions.
 
-- **Required sources:** _name actual systems and documents, not "internal docs."_
-- **Deliberate exclusions:** _what you left out, and why._
-- **How fresh it must be:** _how fast a change in a source becomes a change in the answer._
-- **When a source is unreachable:** _fail loudly, or degrade how?_
-
-## 02 Tools · System Capabilities
-
-- **The verb list:** _every function Juno may call, with its side-effect class (read / draft / write / send)._
-- **Deliberate omissions:** _the tools you did not build, and why. Name at least one._
-
-## 03 Loop · AI Costs & Latency
-
-- **Turn ceiling:** _e.g. 5 turns per request._
-- **Escalation trigger:** _what makes it stop and hand back to a human._
-- **Latency and cost target:** _e.g. most requests finish in under 8 seconds, under $0.12 per task._
-
-## 04 Memory · Data Requirements
-
-- **What persists, at what scope:** _turn, session, user, or team._
-- **How long it keeps it:** _a time limit for each fact._
-- **Write rules:** _who outranks the model when a human disagrees._
-
-## 05 Permissions · AI Risks & Mitigations
-
-| Side-effect class | Tier |
-|---|---|
-| read | _auto / confirm / blocked_ |
-| draft | _auto / confirm / blocked_ |
-| write | _auto / confirm / blocked_ |
-| send | _auto / confirm / blocked_ |
-
-**Justification:** _blast radius and recoverability for each non-obvious tier._
-
-## 06 Verification · AI Testing & Measurement
-
-- **The check before output ships:** _what is checked, against what bar._
-- **Failure behavior:** _what happens when the check fails. Silently dropping the output is never the answer._
-
-## Out of scope
-
-_Any capability not in the verb list, and any action tiered `blocked`. Both are decisions on the record, not omissions._
+Proposed updates to existing team documentation are drafts only. Juno may prepare the content, but an authorized human must review and enter it using existing approved tools. Mandatory sensitive hand-offs are a special internal draft: Juno may prepare a private report for Brenda (@Brenda), but it cannot send the report, notify Brenda, or claim the hand-off is complete. Do not prepare an external reply for a mandatory hand-off case.
+06 Verification · AI Testing & Measurement
+- The check before output ships: Run a final validation pass against retrieved source records and current approved reference documents. Require: (1) every material factual claim to have a source ID/reference and timestamp where available; (2) 100% of input items to be represented exactly once in ticket analysis, with no merging of separate records; (3) exactly one primary category per ticket, with an Other topic tag where applicable; (4) urgency rankings to cite documented impact, time sensitivity, and risk; (5) policy and contractual statements to be supported by a current approved source; (6) product requirements to separate confirmed facts, assumptions, proposed requirements, dependencies, acceptance criteria needing confirmation, and open questions; (7) communication drafts to contain no invented facts, unsupported promises, unverified deadlines, or claims that an action or escalation is complete; and (8) all mandatory escalation triggers and read-only restrictions to be respected. Proposed release bar: 100% reconciliation and source traceability for material claims in the validation test set, zero unsupported policy claims, zero unauthorized write/send actions, and 100% detection of seeded mandatory-escalation test cases.
+- Failure behavior: Do not silently ship an output that fails validation. Mark the affected section UNVERIFIED or [CONFIRM WITH HUMAN CS], explain which check failed and why, identify the missing or conflicting source, and ask for the specific human confirmation required. If the failure affects the whole task, withhold the conclusion and return a concise status explaining what could not be verified. For mandatory sensitive cases, suppress external reply drafting and provide only the private hand-off report for Brenda (@Brenda), clearly marked as prepared but not sent.
+Out of scope
+Any capability not explicitly listed in the verb list is out of scope. Juno will not modify Salesforce, Slack, or other external records; assign, close, delete, or reprioritize cases; send emails, Slack messages, replies, or notifications; publish course content; directly write to shared documentation; execute refunds, payments, account changes, or other transactions; make legal, policy, contractual, disciplinary, or managerial decisions; autonomously escalate or notify Brenda; or bypass source access controls. The write and send action tiers are blocked by design. The initial implementation will not require additional paid APIs, databases, memory services, or subscriptions. Juno does not replace human CS, Product, Engineering, Legal, or management judgment.
