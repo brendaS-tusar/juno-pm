@@ -1,4 +1,4 @@
-# AI PRD · Juno (updated v2)
+# AI PRD · Juno
 
 ## Problem & user
 
