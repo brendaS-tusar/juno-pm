@@ -61,4 +61,3 @@ The PRD requires Juno to fail visibly when a required source is unavailable and 
 **Result:** _(not recorded)_
 
 **PRD section to tighten:** The PRD requires every input item to be represented exactly once in the final analysis. However, it does not explicitly require Juno to finish the original task before starting additional product proposals.
-
