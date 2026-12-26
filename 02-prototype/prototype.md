@@ -4,7 +4,7 @@
 
 ## Prototype link
 
-_[The public share URL from your build tool.](https://juno-ticket-insight-desk.lovable.app)_
+_[The public share URL from your build tool.] https://lovable.dev/preview/CLuTLrCWpofFe6bbVl0BnIwyjZMTHCmG
 
 _____
 
